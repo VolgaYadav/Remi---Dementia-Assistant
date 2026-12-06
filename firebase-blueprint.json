@@ -1,0 +1,190 @@
+{
+  "entities": {
+    "Reminder": {
+      "title": "Reminder",
+      "description": "Patient schedule and medication reminder",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "date": { "type": "string", "maxLength": 50 },
+        "time": { "type": "string", "maxLength": 50 },
+        "category": { "type": "string", "enum": ["Medication", "Food", "Activity", "Appointment", "General"] },
+        "priority": { "type": "string", "enum": ["Normal", "Important", "Urgent"] },
+        "status": { "type": "string", "enum": ["Pending", "Sent", "Acknowledged", "Snoozed", "Dismissed"] },
+        "instructions": { "type": "string", "maxLength": 500 },
+        "dosageOrNotes": { "type": "string", "maxLength": 500 },
+        "repeatFrequency": { "type": "string", "enum": ["Once", "Daily", "Weekly", "Custom"] },
+        "completedAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["title", "time", "category", "priority", "status"]
+    },
+    "CaregiverAlert": {
+      "title": "CaregiverAlert",
+      "description": "Real-time safety and boundary alerts dispatched to caregivers",
+      "type": "object",
+      "properties": {
+        "timestamp": { "type": "string", "maxLength": 100 },
+        "severity": { "type": "string", "enum": ["info", "warning", "critical"] },
+        "type": { "type": "string", "enum": ["safe_zone_breach", "emergency_sos", "unacknowledged_reminder", "low_battery", "inactivity"] },
+        "title": { "type": "string", "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["active", "acknowledged", "resolved"] },
+        "patientName": { "type": "string", "maxLength": 100 },
+        "location": { "type": "string", "maxLength": 200 },
+        "actionRequired": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["timestamp", "severity", "type", "title", "message", "status"]
+    },
+    "PatientProfile": {
+      "title": "PatientProfile",
+      "description": "Patient care metadata, medical details, caregiver contacts, and vitals",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "maxLength": 100 },
+        "preferredName": { "type": "string", "maxLength": 100 },
+        "age": { "type": "number" },
+        "condition": { "type": "string", "maxLength": 200 },
+        "stage": { "type": "string", "maxLength": 200 },
+        "primaryCaregiver": { "type": "object" },
+        "secondaryContact": { "type": "object" },
+        "primaryDoctor": { "type": "object" },
+        "deviceStatus": { "type": "object" },
+        "vitals": { "type": "object" }
+      },
+      "required": ["fullName", "preferredName", "age"]
+    },
+    "SafeZoneConfig": {
+      "title": "SafeZoneConfig",
+      "description": "Geofencing perimeter configuration for patient monitoring",
+      "type": "object",
+      "properties": {
+        "centerName": { "type": "string", "maxLength": 100 },
+        "address": { "type": "string", "maxLength": 300 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "radiusMeters": { "type": "number" },
+        "isMonitoringEnabled": { "type": "boolean" },
+        "lastUpdated": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["centerName", "radiusMeters", "isMonitoringEnabled"]
+    },
+    "PatientLocationState": {
+      "title": "PatientLocationState",
+      "description": "Current real-time location and perimeter status of patient",
+      "type": "object",
+      "properties": {
+        "currentStatus": { "type": "string", "enum": ["Inside Safe Zone", "Near Boundary", "Outside Safe Zone"] },
+        "lastKnownLocationName": { "type": "string", "maxLength": 200 },
+        "lastKnownAddress": { "type": "string", "maxLength": 300 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "distanceFromCenterMeters": { "type": "number" },
+        "lastUpdatedTimestamp": { "type": "string", "maxLength": 100 },
+        "accuracyMeters": { "type": "number" },
+        "isGpsActive": { "type": "boolean" }
+      },
+      "required": ["currentStatus", "lastKnownLocationName"]
+    },
+    "ActivityEvent": {
+      "title": "ActivityEvent",
+      "description": "Activity timeline event logging patient and caregiver interactions",
+      "type": "object",
+      "properties": {
+        "timestamp": { "type": "string", "maxLength": 100 },
+        "type": { "type": "string", "enum": ["reminder", "safe_zone", "alert", "vitals", "device"] },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 500 },
+        "actor": { "type": "string", "enum": ["Patient", "Caregiver", "System"] }
+      },
+      "required": ["timestamp", "type", "title", "description", "actor"]
+    },
+    "MemoryItem": {
+      "title": "MemoryItem",
+      "description": "Cherished photo and audio story memory for patient journal and cognitive recall",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "date": { "type": "string", "maxLength": 50 },
+        "tag": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "enum": ["Family", "Pet", "Travel", "Garden", "Daily Life", "Past Event", "Food", "Music"] },
+        "story": { "type": "string", "maxLength": 2000 },
+        "relation": { "type": "string", "maxLength": 200 },
+        "imageUrl": { "type": "string", "maxLength": 1000000 },
+        "photoDescription": { "type": "string", "maxLength": 500 },
+        "peopleTagged": { "type": "array", "items": { "type": "string" } },
+        "emotion": { "type": "string", "enum": ["Joyful", "Peaceful", "Nostalgic", "Proud", "Loved", "Calm"] },
+        "capturedBy": { "type": "string", "enum": ["Patient", "Caregiver", "Auto-Speech-Listener"] }
+      },
+      "required": ["title", "category", "story"]
+    },
+    "SpeechTranscript": {
+      "title": "SpeechTranscript",
+      "description": "24/7 continuous ambient audio speech-to-text turns and extracted conversational details",
+      "type": "object",
+      "properties": {
+        "timestamp": { "type": "string", "maxLength": 100 },
+        "speaker": { "type": "string", "maxLength": 100 },
+        "text": { "type": "string", "maxLength": 3000 },
+        "confidence": { "type": "number" },
+        "isFinal": { "type": "boolean" },
+        "detectedEmotions": { "type": "array", "items": { "type": "string" } },
+        "extractedValuableData": { "type": "object" }
+      },
+      "required": ["timestamp", "speaker", "text"]
+    },
+    "MemoryInsight": {
+      "title": "MemoryInsight",
+      "description": "Valuable memory insights extracted from 24/7 ambient conversation",
+      "type": "object",
+      "properties": {
+        "timestamp": { "type": "string", "maxLength": 100 },
+        "topic": { "type": "string", "maxLength": 200 },
+        "narrativeSummary": { "type": "string", "maxLength": 1500 },
+        "category": { "type": "string", "enum": ["Family", "Pet", "Travel", "Garden", "Daily Life", "Past Event", "Food", "Music"] },
+        "importance": { "type": "string", "enum": ["High", "Medium", "Low"] },
+        "associatedPeople": { "type": "array", "items": { "type": "string" } },
+        "emotionalTone": { "type": "string", "maxLength": 100 },
+        "autoSavedToJournal": { "type": "boolean" }
+      },
+      "required": ["timestamp", "topic", "narrativeSummary"]
+    }
+  },
+  "firestore": {
+    "/reminders/{reminderId}": {
+      "schema": "Reminder",
+      "description": "Collection of scheduled patient reminders and medications"
+    },
+    "/alerts/{alertId}": {
+      "schema": "CaregiverAlert",
+      "description": "Collection of safety, emergency, and boundary alerts"
+    },
+    "/patient_profiles/{profileId}": {
+      "schema": "PatientProfile",
+      "description": "Patient personal and medical profile metadata"
+    },
+    "/safe_zones/{zoneId}": {
+      "schema": "SafeZoneConfig",
+      "description": "Safe perimeter geofencing configuration"
+    },
+    "/location_states/{stateId}": {
+      "schema": "PatientLocationState",
+      "description": "Real-time location status and distance telemetry"
+    },
+    "/activities/{activityId}": {
+      "schema": "ActivityEvent",
+      "description": "Real-time activity and interaction feed"
+    },
+    "/memories/{memoryId}": {
+      "schema": "MemoryItem",
+      "description": "Daily photo memories and story collection for patient cognitive care"
+    },
+    "/speech_transcripts/{transcriptId}": {
+      "schema": "SpeechTranscript",
+      "description": "24/7 ambient speech recognition stream and conversational logs"
+    },
+    "/memory_insights/{insightId}": {
+      "schema": "MemoryInsight",
+      "description": "Extracted key topics, family details, and memory insights"
+    }
+  }
+}

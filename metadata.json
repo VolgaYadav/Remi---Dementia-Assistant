@@ -1,0 +1,11 @@
+{
+  "name": "Remix Remi",
+  "description": "A 24/7 dementia assistance and caregiver monitoring platform with biometric face recognition authentication, daily photo memory journal, 24/7 ambient speech-to-text conversation listening, AI memory insight extraction, and real-time safe zone radar.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

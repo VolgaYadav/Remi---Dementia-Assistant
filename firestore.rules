@@ -1,0 +1,194 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny catch-all (Pillar 1 of Fortress security)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive Helpers
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validator for Reminders
+    function isValidReminder(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 200
+        && (!('date' in data) || (data.date is string && data.date.size() <= 50))
+        && data.time is string && data.time.size() <= 50
+        && data.category in ['Medication', 'Food', 'Activity', 'Appointment', 'General']
+        && data.priority in ['Normal', 'Important', 'Urgent']
+        && data.status in ['Pending', 'Sent', 'Acknowledged', 'Snoozed', 'Dismissed']
+        && (!('instructions' in data) || (data.instructions is string && data.instructions.size() <= 500))
+        && (!('dosageOrNotes' in data) || (data.dosageOrNotes is string && data.dosageOrNotes.size() <= 500))
+        && (!('repeatFrequency' in data) || data.repeatFrequency in ['Once', 'Daily', 'Weekly', 'Custom'])
+        && (!('completedAt' in data) || (data.completedAt is string && data.completedAt.size() <= 50));
+    }
+
+    // Validator for Alerts
+    function isValidAlert(data) {
+      return data.timestamp is string && data.timestamp.size() <= 100
+        && data.severity in ['info', 'warning', 'critical']
+        && data.type in ['safe_zone_breach', 'emergency_sos', 'unacknowledged_reminder', 'low_battery', 'inactivity']
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 200
+        && data.message is string && data.message.size() <= 1000
+        && data.status in ['active', 'acknowledged', 'resolved']
+        && (!('patientName' in data) || (data.patientName is string && data.patientName.size() <= 100))
+        && (!('location' in data) || (data.location is string && data.location.size() <= 200))
+        && (!('actionRequired' in data) || (data.actionRequired is string && data.actionRequired.size() <= 500));
+    }
+
+    // Validator for Patient Profile
+    function isValidPatientProfile(data) {
+      return data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 100
+        && data.preferredName is string && data.preferredName.size() <= 100
+        && data.age is number && data.age > 0 && data.age <= 130
+        && (!('condition' in data) || (data.condition is string && data.condition.size() <= 200))
+        && (!('stage' in data) || (data.stage is string && data.stage.size() <= 200));
+    }
+
+    // Validator for Safe Zone Config
+    function isValidSafeZone(data) {
+      return data.centerName is string && data.centerName.size() > 0 && data.centerName.size() <= 100
+        && (!('address' in data) || (data.address is string && data.address.size() <= 300))
+        && (!('latitude' in data) || (data.latitude is number && data.latitude >= -90.0 && data.latitude <= 90.0))
+        && (!('longitude' in data) || (data.longitude is number && data.longitude >= -180.0 && data.longitude <= 180.0))
+        && data.radiusMeters is number && data.radiusMeters >= 5 && data.radiusMeters <= 50000
+        && data.isMonitoringEnabled is bool
+        && (!('lastUpdated' in data) || (data.lastUpdated is string && data.lastUpdated.size() <= 100));
+    }
+
+    // Validator for Patient Location State
+    function isValidLocationState(data) {
+      return data.currentStatus in ['Inside Safe Zone', 'Near Boundary', 'Outside Safe Zone']
+        && data.lastKnownLocationName is string && data.lastKnownLocationName.size() <= 200
+        && (!('lastKnownAddress' in data) || (data.lastKnownAddress is string && data.lastKnownAddress.size() <= 300))
+        && (!('latitude' in data) || (data.latitude is number && data.latitude >= -90.0 && data.latitude <= 90.0))
+        && (!('longitude' in data) || (data.longitude is number && data.longitude >= -180.0 && data.longitude <= 180.0))
+        && (!('distanceFromCenterMeters' in data) || (data.distanceFromCenterMeters is number && data.distanceFromCenterMeters >= 0))
+        && (!('lastUpdatedTimestamp' in data) || (data.lastUpdatedTimestamp is string && data.lastUpdatedTimestamp.size() <= 100))
+        && (!('accuracyMeters' in data) || (data.accuracyMeters is number && data.accuracyMeters >= 0))
+        && (!('isGpsActive' in data) || data.isGpsActive is bool);
+    }
+
+    // Validator for Activity Event
+    function isValidActivity(data) {
+      return data.timestamp is string && data.timestamp.size() <= 100
+        && data.type in ['reminder', 'safe_zone', 'alert', 'vitals', 'device']
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 200
+        && data.description is string && data.description.size() <= 500
+        && data.actor in ['Patient', 'Caregiver', 'System'];
+    }
+
+    // Validator for Memory Item
+    function isValidMemoryItem(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 200
+        && data.category in ['Family', 'Pet', 'Travel', 'Garden', 'Daily Life', 'Past Event', 'Food', 'Music']
+        && data.story is string && data.story.size() > 0 && data.story.size() <= 2000
+        && (!('tag' in data) || (data.tag is string && data.tag.size() <= 100))
+        && (!('relation' in data) || (data.relation is string && data.relation.size() <= 200))
+        && (!('photoDescription' in data) || (data.photoDescription is string && data.photoDescription.size() <= 500))
+        && (!('emotion' in data) || data.emotion in ['Joyful', 'Peaceful', 'Nostalgic', 'Proud', 'Loved', 'Calm']);
+    }
+
+    // Validator for Speech Transcript
+    function isValidSpeechTranscript(data) {
+      return data.timestamp is string && data.timestamp.size() <= 100
+        && data.speaker is string && data.speaker.size() <= 100
+        && data.text is string && data.text.size() > 0 && data.text.size() <= 3000;
+    }
+
+    // Validator for Memory Insight
+    function isValidMemoryInsight(data) {
+      return data.timestamp is string && data.timestamp.size() <= 100
+        && data.topic is string && data.topic.size() > 0 && data.topic.size() <= 200
+        && data.narrativeSummary is string && data.narrativeSummary.size() <= 1500;
+    }
+
+    // Test connection doc
+    match /test/{docId} {
+      allow read: if true;
+    }
+
+    // Reminders Collection
+    match /reminders/{reminderId} {
+      allow read: if true;
+      allow create: if isValidId(reminderId) && isValidReminder(incoming());
+      allow update: if isValidId(reminderId) && isValidReminder(incoming());
+      allow delete: if isValidId(reminderId);
+    }
+
+    // Alerts Collection
+    match /alerts/{alertId} {
+      allow read: if true;
+      allow create: if isValidId(alertId) && isValidAlert(incoming());
+      allow update: if isValidId(alertId) && isValidAlert(incoming());
+      allow delete: if isValidId(alertId);
+    }
+
+    // Patient Profiles Collection
+    match /patient_profiles/{profileId} {
+      allow read: if true;
+      allow create: if isValidId(profileId) && isValidPatientProfile(incoming());
+      allow update: if isValidId(profileId) && isValidPatientProfile(incoming());
+      allow delete: if isValidId(profileId);
+    }
+
+    // Safe Zones Collection
+    match /safe_zones/{zoneId} {
+      allow read: if true;
+      allow create: if isValidId(zoneId) && isValidSafeZone(incoming());
+      allow update: if isValidId(zoneId) && isValidSafeZone(incoming());
+      allow delete: if isValidId(zoneId);
+    }
+
+    // Location States Collection
+    match /location_states/{stateId} {
+      allow read: if true;
+      allow create: if isValidId(stateId) && isValidLocationState(incoming());
+      allow update: if isValidId(stateId) && isValidLocationState(incoming());
+      allow delete: if isValidId(stateId);
+    }
+
+    // Activity Feed Collection
+    match /activities/{activityId} {
+      allow read: if true;
+      allow create: if isValidId(activityId) && isValidActivity(incoming());
+      allow update: if isValidId(activityId) && isValidActivity(incoming());
+      allow delete: if isValidId(activityId);
+    }
+
+    // Memories Collection
+    match /memories/{memoryId} {
+      allow read: if true;
+      allow create: if isValidId(memoryId) && isValidMemoryItem(incoming());
+      allow update: if isValidId(memoryId) && isValidMemoryItem(incoming());
+      allow delete: if isValidId(memoryId);
+    }
+
+    // Speech Transcripts Collection
+    match /speech_transcripts/{transcriptId} {
+      allow read: if true;
+      allow create: if isValidId(transcriptId) && isValidSpeechTranscript(incoming());
+      allow update: if isValidId(transcriptId) && isValidSpeechTranscript(incoming());
+      allow delete: if isValidId(transcriptId);
+    }
+
+    // Memory Insights Collection
+    match /memory_insights/{insightId} {
+      allow read: if true;
+      allow create: if isValidId(insightId) && isValidMemoryInsight(incoming());
+      allow update: if isValidId(insightId) && isValidMemoryInsight(incoming());
+      allow delete: if isValidId(insightId);
+    }
+  }
+}

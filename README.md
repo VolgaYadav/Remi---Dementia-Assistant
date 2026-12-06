@@ -1,4 +1,4 @@
-# 🧠 Remi – Dementia Care & Memory Assistance Platform
+#  Remi – Dementia Care & Memory Assistance Platform
 
 **Making dementia care more connected, accessible, and supportive.**
 
@@ -8,7 +8,7 @@ The platform focuses on strengthening the connection between patients and caregi
 
 ---
 
-## 🌟 Overview
+##  Overview
 
 Caring for individuals with dementia and memory-related conditions comes with challenges involving memory retention, daily routines, and personal safety.
 
@@ -20,31 +20,31 @@ The application is designed around two primary user experiences:
 
 ---
 
-## ✨ Key Features
+##  Key Features
 
-### 1. 🔔 Remote Reminders
+### 1.  Remote Reminders
 - Allows caregivers to send reminders remotely.
 - Helps patients keep track of important daily activities.
 - Provides notifications to support routine management.
 
-### 2. 📍 Safe-Zone Monitoring
+### 2.  Safe-Zone Monitoring
 - Enables the definition of designated geographical safe zones.
 - Monitors whether a patient moves outside the predefined zone.
 - Triggers alerts to caregivers and designated contacts when zone boundaries are crossed.
 
-### 3. 👥 Dual-User Experience
+### 3.  Dual-User Experience
 - Separate patient and caregiver experiences.
 - Facilitates communication and coordination.
 - Designed to make caregiving more accessible and manageable.
 
-### 4. 🛡️ Safety and Accessibility
+### 4.  Safety and Accessibility
 - Focuses on patient safety and caregiver awareness.
 - Prioritizes ease of navigation and usability.
 - Aims to support greater independence for individuals experiencing memory loss.
 
 ---
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 Update this section with the exact technologies used in your final implementation.
 
